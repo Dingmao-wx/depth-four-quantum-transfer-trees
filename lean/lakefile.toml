@@ -1,5 +1,5 @@
 name = "branch-transfer"
-version = "1.0.0"
+version = "2.0.0"
 defaultTargets = ["Branch"]
 
 [[require]]
@@ -9,4 +9,5 @@ rev = "c44e0c8ee63ca166450922a373c7409c5d26b00b"
 
 [[lean_lib]]
 name = "Branch"
-roots = ["Tree", "Evolution", "Radial", "Certificate", "Pell", "Branch"]
+roots = ["Tree", "Evolution", "Radial", "Certificate", "Pell", "Branch", "Necessary", "Minimum", "Support", "Recursion", "Layered", "Arithmetic", "OddPower", "Words", "Coordinates", "PowerTransfer", "Cost", "Count", "Many"]
+

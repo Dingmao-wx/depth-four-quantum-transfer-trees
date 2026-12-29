@@ -7,7 +7,7 @@
 \usepackage[colorlinks=true,allcolors=teal]{hyperref}
 \pdfinfoomitdate=1
 \pdftrailerid{}
-\hypersetup{pdftitle={Perfect state transfer on an infinite family of four-level branching trees},pdfauthor={}}
+\hypersetup{pdftitle={Counting four-level branching trees with perfect state transfer},pdfauthor={}}
 \definecolor{ink}{HTML}{14394C}
 \definecolor{sea}{HTML}{00685F}
 \pagestyle{fancy}
@@ -30,17 +30,19 @@
 \begin{document}
 \thispagestyle{plain}
 \begin{center}
-{\LARGE\bfseries\color{ink}Perfect state transfer on an infinite family\\[3pt]
-of four-level branching trees\par}
+{\LARGE\bfseries\color{ink}Counting four-level branching trees\\[3pt]
+with perfect state transfer\par}
 \end{center}
 \begin{abstract}
-Polli exhibited a tree with two distinguished leaves at the center and uniform
-branching over four further levels, with perfect state transfer for the normalized
-Laplacian. We extend this example to infinitely many pairwise nonisomorphic
-trees. Rescaling two squared frequencies independently reduces the construction
-to \(280x^2-279y^2=1\). An integer recurrence yields transfer at time
-\(117xy\pi\). The construction and the full matrix exponential identity are
-verified in Lean~4.
+Polli exhibited a tree with four levels of uniform branching and perfect
+state transfer between two leaves for the normalized Laplacian. We give
+a lower bound of \(c(\log M)^\eta\), for some \(c>0\) and \(\eta>1\),
+on the number of such trees of order at most \(M\), up to isomorphism.
+Two alternating Pell equations let us encode a word of arbitrary odd
+exponents in a tree. A uniqueness argument recovers the word from the
+unlabelled graph. We determine the first transfer time and verify the
+construction and counting bound in Lean~4. Whether the branching
+depth can be unbounded remains open in this model.
 \end{abstract}
 
 \heading{The family}
@@ -76,197 +78,352 @@ Perfect state transfer from \(a\) to \(b\) means
 \(\lvert U(\tau)_{ba}\rvert=1\) for some \(\tau>0\).
 
 \begin{theorem}\label{main}
-Start with \((x_0,y_0)=(1,1)\) and put
-\begin{equation}\label{rec}
- \binom{x_{n+1}}{y_{n+1}} =
- \begin{pmatrix}559&558\\560&559\end{pmatrix}\binom{x_n}{y_n}.
-\end{equation}
-For each \(n\geq 0\), take \(x=x_n,\ y=y_n\) and set
-\begin{equation}\label{parameters}
- r=312x^2-1,\qquad q=39r-2,\qquad s=351y^2-1,\qquad t=12 .
-\end{equation}
-The trees \(T(q,r,s,t)\) are pairwise nonisomorphic and satisfy
-\(U(117xy\pi)e_a=e_b\).
+For some real \(\eta>1\), and every \(M\ge40^7\), at least
+\[
+ \left(\frac{\log M}{15\log(40^7)}\right)^\eta
+\]
+pairwise nonisomorphic trees of the form \(T(q,r,s,12)\) have at most
+\(M\) vertices and admit perfect state transfer from \(a\) to \(b\).
 \end{theorem}
 
 Coutinho and Baptista \cite{CB} proved that transfer at even distance in a
 tree requires two leaves with a common neighbor. Polli \cite{P} constructed
-infinite families with this property and gave a separate example with
-four uniform levels in Theorem~5.2. The term \(n=0\) is exactly that
-example. Our contribution is the infinite extension within this fixed
-branching pattern.
+infinite families and gave the separate example \(T(12127,311,350,12)\)
+in Theorem~5.2. Our starting point is that example. A single Pell
+recurrence already yields infinitely many trees at this depth. The
+quantitative gain comes from allowing the two frequency denominators
+to vary independently of the two branch parameters, subject to a
+product constraint.
 
 \newpage
-\heading{Two coefficients of the radial restriction}
-Define the four backward transition probabilities
+\heading{A test for any branching depth}
+Let \(h\ge1\) be the greatest distance from \(c\), and let
+\(b_1,\ldots,b_h\) be positive integers. Place \(b_1\) neighbors other than
+\(a,b\) at level one and give every level-\((i-1)\) vertex \(b_i\)
+children for \(2\le i\le h\). Number the cells from \(0\) to \(h+1\),
+starting with \(\{a,b\}\) and \(\{c\}\) and continuing with the levels. Put
 \[
- A=\frac{2}{q+2},\quad B=\frac{1}{r+1},\quad
- C=\frac{1}{s+1},\quad D=\frac{1}{t+1}.
+ p_0=0,\quad p_1=\frac{2}{b_1+2},\quad p_i=\frac1{b_i+1}\quad(2\le i\le h),
+ \qquad p_{h+1}=1.
 \]
-Here the two leaves at the center form the first cell, so \(A\) counts
-both of them. Introduce the products
-\[
- X=A(1-B),\qquad Y=C(1-D).
-\]
+Define \(F_0=1,\ F_1=z\) and
+\begin{equation}\label{recF}
+ F_{i+1}=z F_i-p_i(1-p_{i+1})F_{i-1}\qquad (1\le i<h).
+\end{equation}
 
 \begin{lemma}\label{radial}
-Suppose \(u,v>0\) satisfy
+Transfer occurs precisely when all roots of \(F_h\) are ratios of odd
+integers. In that case let \(m_0\) be the least common multiple of their
+reduced positive denominators. The positive transfer times are exactly
+the positive odd multiples of \(m_0\pi\). In particular odd \(h\) is impossible.
+\end{lemma}
+\begin{proof}
+The cell-constant subspace is invariant for \(\R\). Writing
+\(g(v)=\sqrt{\deg v}\,f_i\) on cell \(i\) identifies the restriction with
+\[
+ (K f)_i=p_i f_{i-1}+(1-p_i)f_{i+1}
+\]
+where terms with zero coefficient are omitted. In the orthonormal basis of
+normalized cell indicators the restriction is symmetric tridiagonal, with
+strictly positive off-diagonal entries between consecutive cells. Every
+eigenvector has nonzero first coordinate, since otherwise the successive
+row equations force all coordinates to vanish. Each eigenspace therefore
+has dimension one and occurs in the spectral support of \(e_a+e_b\).
+
+For \(1\le i\le h\) put \((\Delta f)_i=f_{i-1}-f_{i+1}\).
+Its kernel consists of functions constant on each parity class. There
+\(K\) exchanges the two constants, giving eigenvalues \(1,-1\).
+The map is onto by dimension and
+\[
+ (\Delta Kf)_i=p_{i-1}(\Delta f)_{i-1}+(1-p_{i+1})(\Delta f)_{i+1}.
+\]
+The operator on the quotient thus has leading principal characteristic
+polynomials \eqref{recF}, by tridiagonal expansion. Consequently
+\(\det(zI-K)=(z^2-1)F_h(z)\).
+
+Unitarity turns unit amplitude into \(U(\tau)e_a=\gamma e_b\).
+The fixed vector with entries \(\sqrt{\deg v}\) has equal nonzero leaf
+coordinates, so taking its inner product with both sides gives \(\gamma=1\).
+The identical leaf columns of \(\R\) imply
+\(U(\tau)(e_a-e_b)=e^{-\ii\tau}(e_a-e_b)\).
+Projection onto this difference forces \(\tau=m\pi\) with \(m\) odd.
+The remaining condition is that the sum be fixed. By full support this
+holds exactly when \(m(1-\lambda)\) is even for every eigenvalue of \(K\),
+equivalently when \(m\lambda\) is odd for each root of \(F_h\).
+Reduction of fractions proves both directions and the time formula.
+For odd \(h\), \eqref{recF} gives \(F_h(0)=0\).
+\end{proof}
+
+\newpage
+\heading{Separating the frequency denominators}
+Throughout the rest of the construction we take \(h=4\). Write
+\(A=p_1,B=p_2,C=p_3,D=p_4\) and \(X=A(1-B),\,Y=C(1-D)\).
+By \eqref{recF}, the roots are \(\pm u,\pm v\) precisely when
 \begin{equation}\label{coeff}
  u^2+v^2=X+Y+B(1-C),\qquad u^2v^2=XY .
 \end{equation}
-If \(m,mu,mv\) are all odd integers with \(m>0\), then \(U(m\pi)e_a=e_b\).
-\end{lemma}
+Polli's example has \(q+2=39r\) and \(t=12\), so that
+\(X=2/(39(r+1))\) and \(Y=12/(13(s+1))\). This suggests rescaling
+\(r+1\) and \(s+1\) by squares, keeping the two relations above.
 
-\begin{proof}
-Order six cells as \(\{a,b\},\{c\}\), then levels \(1,2,3,4\).
-Within each cell the degree and the number of neighbors in every other
-cell are constant. Thus the span \(W\) of their indicators is invariant
-under \(\R\). In the basis of indicators divided by the square roots of
-their cell sizes the restriction \(J=\R|_W\) is symmetric tridiagonal with
-zero diagonal. If two consecutive cells of degrees \(d_i,d_j\) have
-\(k_{ij},k_{ji}\) neighbors per vertex across their common cut, then the
-entry is \(\sqrt{k_{ij}k_{ji}/(d_id_j)}\), by counting the edges across
-the cut in both directions. The squares of the five upper off-diagonal
-entries are therefore
-\begin{equation}\label{edges}
- A,\quad (1-A)B,\quad (1-B)C,\quad (1-C)D,\quad 1-D .
+\begin{lemma}\label{recipe}
+Let \(x,y,m,n\) be positive odd integers with \(m\le n\) and
+\begin{equation}\label{surface}
+ xy=mn,\qquad 288x^2+369y^2=1+648n^2+8m^2.
 \end{equation}
-
-The vector with coordinates \(\sqrt{\deg z}\) at vertices \(z\) belongs
-to \(W\) and has eigenvalue \(1\). Alternating signs on the six cells
-conjugates \(J\) to \(-J\). Write the spectrum with multiplicity as
-\(\pm1,\pm\alpha,\pm\beta\), with \(\alpha,\beta\geq 0\).
-Summing \eqref{edges} gives
+Define the tree by
+\begin{equation}\label{parameters}
+ r=312x^2-1,\qquad q=39r-2,\qquad s=351y^2-1,\qquad t=12 .
+\end{equation}
+Its first transfer time is \(\pi\operatorname{lcm}(13m,117n)\).
+\end{lemma}
+\begin{proof}
+We claim \(u=1/(13m)\), \(v=1/(117n)\). Indeed
 \[
- \alpha^2+\beta^2
- =\tfrac12\operatorname{tr}(J^2)-1
- = A(1-B)+C(1-D)+B(1-C).
+ X=\frac{1}{6084x^2},\quad Y=\frac{4}{1521y^2},\quad
+ B=\frac{1}{312x^2},\quad C=\frac{1}{351y^2}.
 \]
-Expansion at the first row and then the first column removes two
-consecutive vertices at each step. This gives
-\[
- \alpha^2\beta^2=-\det J=A(1-B)C(1-D)=XY.
-\]
-The quadratic with these sum and product data shows that the unordered
-pair \(\{\alpha^2,\beta^2\}\) is \(\{u^2,v^2\}\).
-
-For every eigenvalue \(\lambda\) of \(J\), the integer
-\(m(1-\lambda)\) is even. The spectral theorem gives \(U(m\pi)|_W=I_W\),
-so the sum \(e_a+e_b\) is fixed. The two leaves have identical columns
-in \(\R\), hence \(\LL(e_a-e_b)=e_a-e_b\). The difference changes sign
-at time \(m\pi\). Adding the two identities yields the claim.
+The product in \eqref{coeff} follows from \(xy=mn\). Multiplying
+the right and left sides of the sum identity by \(109512x^2y^2\)
+gives \(288x^2+369y^2-1\) and \(648n^2+8m^2\), respectively.
+Now apply Lemma~\ref{radial}.
 \end{proof}
 
-\newpage
-\heading{Scaling the example}
-For Polli's four-level example the parameters are
-\[
- (q,r,s,t)=(12127,311,350,12),\qquad
- (u,v)=(1/13,1/117).
-\]
-In particular \(q+2=39r\). Retaining this relation cancels \(r\) in
-\(X\), while retaining \(t=12\) gives a similar simplification for \(Y\):
-\[
- X=\frac{2}{39(r+1)},\qquad Y=\frac{12}{13(s+1)}.
-\]
-This suggests multiplying \(r+1\) and \(s+1\) by independent squares.
-The resulting parameters are precisely \eqref{parameters}. With
-\begin{equation}\label{freq}
- u=\frac{1}{13x},\qquad v=\frac{1}{117y},
-\end{equation}
-the product identity in \eqref{coeff} now holds for every pair of positive
-integers \(x,y\). Indeed,
-\[
- X=\frac{1}{6084x^2},\quad Y=\frac{4}{1521y^2},
- \qquad XY=\frac{1}{(13x)^2(117y)^2}.
-\]
-For the sum identity, use \(B=1/(312x^2)\) and \(C=1/(351y^2)\).
-Collecting the coefficients of \(1/x^2,1/y^2\) and \(1/(x^2y^2)\) gives
-\begin{align*}
- X+Y+B(1-C)-u^2-v^2
- &=\frac{-279}{109512x^2}+\frac{280}{109512y^2}
-     -\frac{1}{109512x^2y^2}\\
- &=\frac{280x^2-279y^2-1}{109512x^2y^2}.
-\end{align*}
-Thus the remaining constraint is the Pell-type equation
+\paragraph{A single orbit.}
+The choice \(m=x,\ n=y\) reduces \eqref{surface} to
 \begin{equation}\label{pell}
  280x^2-279y^2=1.
 \end{equation}
+Starting at \((x_0,y_0)=(1,1)\), take
+\begin{equation}\label{rec}
+ \binom{x_{j+1}}{y_{j+1}} =
+ \begin{pmatrix}559&558\\560&559\end{pmatrix}\binom{x_j}{y_j}.
+\end{equation}
+Since \(559^2-4\cdot280\cdot279=1\), this preserves \eqref{pell}.
+The two coordinates remain odd, satisfy \(y_j\ge x_j\), and increase
+strictly, so the orders increase too. Equation~\eqref{pell} gives
+\(\gcd(x,y)=1\) and \(x^2\equiv1\pmod3\). Thus \(\gcd(x,9y)=1\), and
+the first time equals \(117xy\pi\). We next free the two denominators
+from the restriction \(m=x,\ n=y\).
 
-\begin{proof}[Proof of Theorem~\ref{main}]
-The matrix in \eqref{rec} has diagonal entries \(559\) and off-diagonal
-entries \(2\cdot279\) and \(2\cdot280\). Since
-\(559^2-4\cdot280\cdot279=1\), expansion shows that the recurrence preserves
-\(280x^2-279y^2\). The initial pair satisfies \eqref{pell}. The matrix is
-the identity modulo \(2\), and both coordinates strictly increase from
-positive initial values. In particular \(x,y\) stay positive and odd.
-
-By the calculation above, \eqref{freq} satisfies \eqref{coeff}. Take
-\(m=117xy\). Then \(m,mu,mv\) are respectively \(117xy,9y,x\), all odd.
-Lemma~\ref{radial} gives the asserted identity. Finally the number of
-vertices is
+\newpage
+\heading{Alternating two Pell equations}
+Take two pairs \((a_1,a_0)\), \((c_1,c_0)\) of positive odd integers,
+ordered by \(a_1\ge a_0,\ c_1\ge c_0\). Introduce
 \[
- 3+q\bigl(1+r(1+s(1+t))\bigr).
+ x=a_1c_0,\qquad y=a_0c_1,\qquad m=a_0c_0,\qquad n=a_1c_1 .
 \]
-It strictly increases since \(q,r,s\) strictly increase and \(t=12\).
-This proves pairwise nonisomorphism.
+The product constraint holds automatically. The other equation in
+\eqref{surface} can be read as \(\alpha s_0^2-\beta t_0^2=1\)
+in either pair, with the other pair fixed.
+\begin{center}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+Fixed pair & \((s_0,t_0)\) & \(\alpha\) & \(\beta\)\\
+\midrule
+\((a_1,a_0)\)&\((c_0,c_1)\)&\(288a_1^2-8a_0^2\)&\(648a_1^2-369a_0^2\)\\
+\((c_1,c_0)\)&\((a_0,a_1)\)&\(369c_1^2-8c_0^2\)&\(648c_1^2-288c_0^2\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Start with all four entries equal to one. Use the two rows alternately,
+ending with the first row. Each step takes an arbitrary odd exponent
+\(d=2j+1\ge3\). Put \(P=\alpha s_0^2\) and define
+\[
+ \binom{X_0}{Y_0}=\binom11,\qquad
+ \binom{X_{i+1}}{Y_{i+1}}=
+ \begin{pmatrix}2P-1&2P-2\\2P&2P-1\end{pmatrix}\binom{X_i}{Y_i}.
+\]
+Replace \((s_0,t_0)\) by \((s_0X_j,t_0Y_j)\). This is the expansion
+of \((s_0\sqrt{\alpha}+t_0\sqrt{\beta})^d\) in the two radicals.
+The empty word gives Polli's example.
+
+\begin{lemma}\label{decode}
+Each finite word in the odd exponents gives a tree of Lemma~\ref{recipe}.
+Different words give nonisomorphic trees.
+\end{lemma}
+\begin{proof}
+The recurrence preserves \(PX_i^2-(P-1)Y_i^2=1\) and oddness,
+and \(Y_i\ge X_i\). Thus the pair remains ordered and the equation
+is preserved. If \(H\) is the larger entry in the fixed pair, then
+\(\alpha,\beta>H^2\). Both updated entries exceed \(H\), since
+\(X_1=4P-3>H\) and both sequences increase strictly.
+
+To reverse a step, the previous active entries were at most \(H\)
+by alternation. Two such solutions \((s_i,t_i)\), \(i=1,2\), would give
+\[
+ \alpha(s_1^2t_2^2-s_2^2t_1^2)=t_2^2-t_1^2 .
+\]
+The right side has modulus less than \(\alpha\), forcing equality of the
+two solutions. Strict growth recovers \(j\). Iterating decodes the word.
+
+It remains to recover the pairs from the graph. Since \(m\le x,y\le n\),
+\eqref{surface} implies \(31n^2\le32x^2\) and \(40n^2\le41y^2\).
+Thus \(39(312x^2-1)\) is the largest degree, determining \(x\).
+The order \(3+q(1+r(1+13s))\) then gives \(y\). With \(mn=xy\),
+the sum \(648n^2+8m^2\) is strictly increasing in \(n\ge\sqrt{xy}\).
+Finally each pair is coprime by its quadratic equation, so reducing
+\(x/m\) and \(y/m\) recovers both pairs.
 \end{proof}
 
-\noindent\textbf{First new term.}
+\newpage
+\heading{How many trees fit below a given order?}
+For a word \(w\), let \(D(w)\) denote the product of its letters,
+with \(D(\varnothing)=1\). We first relate this product to the order.
+At any step, \(n=a_1c_1\) becomes \(n'=nY_j\). Since \(X_i\le Y_i\),
+the bottom row of the recurrence gives \(Y_j\le(4P)^j\). Moreover
+\(P\le369n^2\) by the table. Consequently
+\[
+ 40n'\le (40n)^{2j+1},\qquad 40n\le40^{D(w)}
+\]
+where the second bound is applied after the whole word. With
+\(x,y\le n\), substitution in the order formula gives
+\begin{equation}\label{order}
+ |V|\le 3+39\cdot312n^2\bigl(1+312n^2(1+13\cdot351n^2)\bigr)
+ \le(40n)^7\le(40^7)^{D(w)}.
+\end{equation}
+
+\begin{lemma}\label{count}
+Let \(\mathcal D\) be a nonempty finite set of odd integers at least
+three, with maximum \(d_*\). Suppose
+\(\sum_{d\in\mathcal D}d^{-\eta}\ge1\) for some \(\eta>0\).
+For every real \(L\ge1\) there are at least \((L/d_*)^\eta\)
+words with product at most \(L\).
+\end{lemma}
+\begin{proof}
+Write \(F(L)\) for the number of these words, zero for \(L<1\).
+Sorting by the last letter gives
+\[
+ F(L)=1+\sum_{d\in\mathcal D}F(L/d)\qquad(L\ge1).
+\]
+The empty word proves the bound for \(1\le L\le d_*\).
+For \(L>d_*\), each argument on the right lies between 1 and \(L/3\).
+Induct on the least integer \(k\ge0\) with \(L\le3^k d_*\). The sum
+alone is at least \((L/d_*)^\eta\sum_{d\in\mathcal D}d^{-\eta}\).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Take \(\mathcal D=\{3,5,7,9,11,13,15\}\).
+The sum of its reciprocals is \(46027/45045>1\). By continuity there
+is an \(\eta>1\) satisfying Lemma~\ref{count}. Apply that lemma with
+\(L=\log M/\log(40^7)\) and use \eqref{order} and Lemma~\ref{decode}.
+\end{proof}
+
+\paragraph{Choice of exponent.}
+The same argument works for every \(\eta>1\) for which
+\(\sum_{d\ge3,\ d\ {\rm odd}} d^{-\eta}>1\), by taking a sufficiently
+long finite initial segment. The denominator \(15\) in the bound is then
+replaced by the largest letter. The argument gives a lower bound for the
+constructed family and does not classify all four-level trees.
+
+\newpage
+\heading{Size, time and the scope of the construction}
+\noindent\textbf{First step of \eqref{rec}.}
 The next pair is \((1117,1119)\), which gives
 \[
  (q,r,s,t)=(15\,181\,879\,711,\ 389\,278\,967,\ 439\,508\,510,\ 12).
 \]
-The transfer time supplied by the theorem is \(146\,240\,991\pi\).
+Lemma~\ref{recipe} gives first transfer at \(146\,240\,991\pi\).
 All computations above use only the six cells, independently of the size of the tree.
+
+\paragraph{Growth.}
+Set \(\rho=559+2\sqrt{280\cdot279}\) and
+\(W_n=\sqrt{280}\,x_n+\sqrt{279}\,y_n\).
+The recurrence gives \(W_n=W_0\rho^n\). By \eqref{pell},
+\(\sqrt{280}\,x_n-\sqrt{279}\,y_n=1/W_n\), whence
+\[
+ x_n=\frac{W_n+W_n^{-1}}{2\sqrt{280}},\qquad
+ y_n=\frac{W_n-W_n^{-1}}{2\sqrt{279}} .
+\]
+Both coordinates have order \(\rho^n\). The tree order \(v_n\) and the
+first transfer time \(\tau_n\) therefore satisfy
+\[
+ v_n=\Theta(\rho^{6n}),\qquad
+ \tau_n=\Theta(\rho^{2n})=\Theta(v_n^{1/3}).
+\]
+In particular the infinite sequence has increasing cost even though the
+two terminals stay at distance two.
+
+\paragraph{Alternating words.}
+The inequalities in Lemma~\ref{decode} give \(x,y=\Theta(n)\),
+so the order is \(\Theta(n^6)\). For the first time \(\tau\),
+\[
+ 117n\le \tau/\pi=\operatorname{lcm}(13m,117n)\le117mn\le117n^2.
+\]
+Here the upper bound uses the common factor 13.
+These inequalities allow cancellation between the denominators.
+
+\paragraph{Depth.}
+At depth two, \(F_2=z^2-p_1(1-p_2)\) recovers the condition in
+\cite[Theorem 4.2]{P}. Taking \(b_2=1\) and \(b_1=m^2-2\) for odd
+\(m\ge3\) gives first transfer at \(m\pi\). At any even depth \(h\),
+the \(h/2\) positive roots of \(F_h\) are distinct and strictly below
+one, by stochasticity and simplicity. If the least time is \(m_0\pi\),
+these roots lie among \(1/m_0,3/m_0,\ldots,(m_0-2)/m_0\), hence
+\(m_0\ge h+1\). Our construction fixes the depth at four. The existence
+of trees at unbounded even depths with the same branching rule is open.
+
+\paragraph{Physical convention.}
+These statements concern exact continuous-time evolution in the
+single-excitation space, with the overall Hamiltonian scale fixed.
+The underlying tree is unweighted. In the Hamiltonian, however, the
+magnitude of the coupling on an edge \(uv\) is
+\(1/\sqrt{\deg u\,\deg v}\). The construction gives no stability
+estimate for errors in these couplings, decoherence or timing errors.
 
 \newpage
 \heading{Formal verification}
-The accompanying Lean~4 development proves Theorem~\ref{main} as
-\fl{Branch.infinite\_family}. It uses a direct polynomial calculation
-in place of diagonalizing \(J\). Here is the correspondence.
+All statements about transfer in Lean~4 use the finite simple graph,
+its full normalized adjacency and the complex matrix exponential.
+The development uses two separate proofs.
 
-For a cell-constant function \(f\), put \(g(z)=\sqrt{\deg z}\,f(z)\).
-Then
+\paragraph{Arbitrary depth.}
+The structure \fl{Layers} specifies the twin leaves, the cells and the
+numbers of neighbors in the two adjacent cells. The test is expressed
+using the scalar solution of \(Kf=zf\) with \(f_0=1,\ f_1=z\).
+At internal cells put
 \[
- (\R g)(z)=\sqrt{\deg z}\,\frac{1}{\deg z}
-                    \sum_{z'\sim z} f(z').
+ f_{i+1}=\frac{zf_i-p_i f_{i-1}}{1-p_i}\qquad(1\le i\le h).
 \]
-Write \(E(i,j,k)\) for \(g\) when \(f\) has the successive values
-\((i,0,j,0,k,0)\), and \(O(i,j,k)\) for the analogous vector with
-values \((0,i,0,j,0,k)\). Direct summation gives
-\begin{align*}
- \R E(i,j,k)&=O(Ai+(1-A)j,\ Cj+(1-C)k,\ k),\\
- \R O(i,j,k)&=E(i,\ Bi+(1-B)j,\ Dj+(1-D)k).
-\end{align*}
-Set \(H_z=\R^2-zI\). Using \eqref{coeff}, these two formulas give
+The formal boundary test uses all complex zeros of \(zf_{h+1}-f_h\).
+These are exactly the eigenvalues of \(K\) by the first-coordinate
+argument of Lemma~\ref{radial}. Lean proves the equivalence at each
+positive time with the odd-integer test on these zeros, including
+\(\pm1\), and excludes odd depth.
+
+\paragraph{Four levels.}
+An independent calculation uses \(H_z=\R^2-zI\) and \(g=e_a+e_b\).
+Direct summation by cells and \eqref{coeff} give
 \[
- H_{u^2}H_{v^2}E(1,0,0)=E(h,h,h),\qquad h=ABCD.
+ H_{u^2}H_{v^2}g=ABCD\,(\sqrt{\deg w})_{w\in V},
+ \qquad H_1H_{u^2}H_{v^2}g=0 .
 \]
-The right side is killed by \(H_1\). Since \(y\ge x>0\) along the
-recurrence, \(1,u^2,v^2\) are distinct. To see the consequence of this
-annihilation, if \(H_{d^2}f=0\), then \(\R f\pm df\) have eigenvalues
-\(\pm d\) whenever nonzero. The exponential series fixes both combinations
-at the prescribed time for \(d\in\{1,u,v\}\), hence fixes \(f\). If it
-fixes \(H_z f\) and \(H_w f\) for distinct \(z,w\), it fixes their
-difference \((w-z)f\). Applying this argument twice, using commutation of
-the factors, proves that \(E(1,0,0)=e_a+e_b\) is fixed.
+The three squared frequencies are distinct. Factoring the annihilator
+and applying the exponential series proves transfer. For minimality,
+take \(d,e=u,v\) in either order. For \(f=H_1H_{e^2}g\), the mode
+\(\R f+df\) has equal leaf values \(d(1-A)(e^2-X)\ne0\) by
+\eqref{coeff}. Its phase compared with the leaf difference forces
+\(\exp(\ii\tau d)=-1\). This gives both divisibility conditions.
 
 \begin{center}
 \small
 \begin{tabular}{@{}ll@{}}
 \toprule
-Lean source & Main verification step\\
+Statement & Lean declaration under \fl{Branch}\\
 \midrule
-\fl{Tree.lean} & Vertex type, neighbor sums, connectivity and edge count\\
-\fl{Radial.lean} & Normalized adjacency, the two radial blocks, leaf difference\\
-\fl{Evolution.lean} & Matrix exponential series and three squared frequencies\\
-\fl{Certificate.lean} & Polynomial annihilation and transfer of the basis vector\\
-\fl{Pell.lean} & Recurrence, coefficient identities and phases\\
-\fl{Branch.lean} & Strict growth and the pairwise nonisomorphic sequence\\
+Time test and parity & \fl{Depth.Layers.arithmetic\_iff}, \fl{Depth.Layers.odd\_impossible}\\
+Single orbit and first time & \fl{infinite\_family}, \fl{first\_transfer}\\
+Odd powers and decoding & \fl{Power.play\_injective}, \fl{Power.iso\_recover}\\
+Graph transfer and least time & \fl{Power.alternating}\\
+Order and finite alphabet bound & \fl{Power.card\_bound}, \fl{Power.many}\\
+Theorem~\ref{main} & \fl{Power.superlog}\\
 \bottomrule
 \end{tabular}
 \end{center}
+The list stores the last exponent first and encodes \(2j+1\) by \(j-1\).
+The asymptotic discussion and the determinant reduction are included
+as mathematical explanations outside the formal statements.
 
 \begin{thebibliography}{2}
 \bibitem{CB} G. Coutinho and P. F. Baptista.

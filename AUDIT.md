@@ -1,22 +1,26 @@
 # Verification record
 
-Theorem 1 in the paper corresponds to `Branch.infinite_family` in [Branch.lean](lean/Branch.lean). The theorem quantifies over all natural indices. It asserts pairwise nonisomorphism of the graphs, positive branching factors, the tree property, distinct endpoints, a positive time, exact evolution of the initial basis vector to the target, and unit modulus of the target matrix entry.
+## Theorem and definitions
 
-## Definitions checked
+[Many.lean](lean/Many.lean) proves `Branch.Power.superlog`, Theorem 1 of the paper. It gives a single real exponent greater than one, valid for every real bound at least $40^7$. A finite set of words indexes the trees. Its cardinality satisfies the stated lower bound. Each graph has order at most the bound, the graphs are pairwise nonisomorphic, and each has the stated least positive time for unit transfer amplitude.
 
-- `V`, `parent`, and `tree` define a finite simple graph on two distinguished leaves, a center and four indexed levels. The proof of `isTree` uses connectivity and the edge count.
-- `rootDeg` uses the graph degree. `normalized` puts the product of the two inverse square roots on each edge and zero elsewhere.
-- `walk M τ` is the matrix exponential of $-\mathrm{i}\tau(I-M)$. The final theorem supplies the normalized adjacency of the full graph as $M$.
-- `seq`, `Q`, `R`, `S`, `time` and `family` implement the recurrence, branching numbers and time in Theorem 1.
+- [Tree.lean](lean/Tree.lean) defines the finite simple graph. [Radial.lean](lean/Radial.lean) and [Evolution.lean](lean/Evolution.lean) implement degree normalization and the full matrix exponential.
+- [PowerTransfer.lean](lean/PowerTransfer.lean) proves transfer and minimality for all words. [Coordinates.lean](lean/Coordinates.lean) recovers the integer parameters from graph isomorphism. [Words.lean](lean/Words.lean) proves unique decoding.
+- [Cost.lean](lean/Cost.lean) and [Count.lean](lean/Count.lean) control the number of vertices and count words. [Many.lean](lean/Many.lean) proves the finite-alphabet bound and the existence of a superlogarithmic exponent.
+- [Arithmetic.lean](lean/Arithmetic.lean) proves a separate criterion for any positive depth under the cell and neighbor conditions of [Layered.lean](lean/Layered.lean). It uses the scalar boundary equation described in Section 7. It makes no assertion of transfer at unbounded depths.
+- [Branch.lean](lean/Branch.lean) proves the single-orbit theorem. [Minimum.lean](lean/Minimum.lean) adds minimality.
 
-## Build and axioms
+## Build and declarations
 
-Lean 4.19.0, mathlib revision `c44e0c8ee63ca166450922a373c7409c5d26b00b`. All project modules were compiled from source in an empty build directory with warnings treated as errors. A separate Lake build with matching precompiled dependencies and a fresh project build directory also passed. The two audits agreed.
-
-Running `lake env lean Audit.lean` in the built Lean project ends with
+Lean 4.19.0, mathlib revision `c44e0c8ee63ca166450922a373c7409c5d26b00b`. A Lake build from a fresh project build directory with the pinned, precompiled dependencies succeeded. The project sources contain no admitted proofs or additional axioms. The final lines of the audit are
 
 ```text
 'Branch.infinite_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Branch.first_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Branch.Depth.Layers.arithmetic_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Branch.Depth.Layers.odd_impossible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Branch.Power.alternating' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Branch.Power.card_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Branch.Power.many' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Branch.Power.superlog' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
-
-The verification concerns the mathematical theorem. Bibliographic and priority judgments are outside the formal statement.

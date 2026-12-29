@@ -1,25 +1,16 @@
-# Perfect state transfer on an infinite family of four-level branching trees
+# Counting four-level branching trees with perfect state transfer
 
-[Read the paper](paper/transfer.pdf) · [LaTeX source](paper/transfer.tex) · [Main Lean theorem](lean/Branch.lean) · [Verification record](AUDIT.md)
+[Paper](paper/transfer.pdf) · [LaTeX](paper/transfer.tex) · [Counting theorem](lean/Many.lean) · [Verification](AUDIT.md)
 
-Start at $(x,y)=(1,1)$ and iterate
+A tree has two distinguished leaves attached to a center and four additional levels with uniform branching at each level. Under the normalized Laplacian, the number of pairwise nonisomorphic transfer trees of this form with at most $M$ vertices is bounded below by $c(\log M)^\eta$ for some $\eta>1$ and $c>0$.
 
-$$
-(x,y)\longmapsto(559x+558y,\;560x+559y).
-$$
+The construction starts at [Polli's Theorem 5.2](https://arxiv.org/abs/2611.28984). A single Pell recurrence already gives an infinite sequence. Alternating two Pell equations encodes a word of arbitrary odd exponents, giving the counting bound. Section 4 explains how to construct and decode a tree. The time in Lemma 2 is the first positive transfer time.
 
-For each pair, take $r=312x^2-1$, $q=39r-2$, $s=351y^2-1$, and $t=12$.
-Attach two leaves $a,b$ and $q$ other neighbors to a center. Give every vertex at levels one, two, and three respectively $r,s,t$ children. The resulting unweighted trees are pairwise nonisomorphic. For the normalized Laplacian $L$, the exact transfer identity is
+The terminals remain at distance two. The [test at arbitrary depth](lean/Arithmetic.lean) excludes all odd depths. Whether transfer is possible at unbounded even depths remains unresolved here.
 
-$$
-\exp(-\mathrm{i}\,117xy\pi L)e_a=e_b.
-$$
+## Reproduce the verification
 
-The initial tree is [Polli's Theorem 5.2](https://arxiv.org/abs/2611.28984). The recurrence preserves $280x^2-279y^2=1$ and extends that example to an infinite sequence.
-
-## Verify the theorem
-
-With Lean's toolchain manager and Git installed, run from the repository root
+With Lean's toolchain manager and Git available, run from the repository root
 
 ```sh
 cd lean
@@ -28,16 +19,15 @@ lake build
 lake env lean Audit.lean
 ```
 
-The first command after changing directories retrieves precompiled mathlib dependencies. If these are already built, it can be skipped. The toolchain and dependency revisions are pinned. The last command displays the main theorem, the definitions of the operator and family, and the axiom report.
+The project pins Lean and mathlib. The cache step is optional when the dependencies are already built. The audit prints the declarations and the axiom reports.
 
-## Build the paper
+## Rebuild the paper
 
 With a full TeX Live installation, run from the repository root
 
 ```sh
 cd paper
-pdflatex -halt-on-error transfer.tex
-pdflatex -halt-on-error transfer.tex
+pdflatex -no-shell-escape -halt-on-error transfer.tex
+pdflatex -no-shell-escape -halt-on-error transfer.tex
 ```
 
-The last section of the paper relates the spectral proof to the polynomial calculation in Lean.
