@@ -1,0 +1,280 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{newtxtext,newtxmath}
+\usepackage[margin=28mm,top=27mm,bottom=28mm,headheight=15pt]{geometry}
+\usepackage{microtype,booktabs,tikz,fancyhdr}
+\usepackage[colorlinks=true,allcolors=teal]{hyperref}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\hypersetup{pdftitle={Perfect state transfer on an infinite family of four-level branching trees},pdfauthor={}}
+\definecolor{ink}{HTML}{14394C}
+\definecolor{sea}{HTML}{00685F}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{ink}Normalized Laplacian quantum walks}
+\fancyhead[R]{\small\color{ink}Four-level branching trees}
+\fancyfoot[C]{\small\thepage}
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{3pt}
+\setlength{\abovedisplayskip}{9pt}
+\setlength{\belowdisplayskip}{9pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\fl}[1]{\texttt{#1}}
+\newcommand{\heading}[1]{\section[#1]{\color{ink}#1}}
+\newcommand{\R}{P}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries\color{ink}Perfect state transfer on an infinite family\\[3pt]
+of four-level branching trees\par}
+\end{center}
+\begin{abstract}
+Polli exhibited a tree with two distinguished leaves at the center and uniform
+branching over four further levels, with perfect state transfer for the normalized
+Laplacian. We extend this example to infinitely many pairwise nonisomorphic
+trees. Rescaling two squared frequencies independently reduces the construction
+to \(280x^2-279y^2=1\). An integer recurrence yields transfer at time
+\(117xy\pi\). The construction and the full matrix exponential identity are
+verified in Lean~4.
+\end{abstract}
+
+\heading{The family}
+Write \(T(q,r,s,t)\) for the following unweighted tree, with all four
+parameters positive integers. A vertex \(c\) has two leaf neighbors \(a,b\)
+and \(q\) other neighbors at level~1. Each vertex at levels \(1,2,3\) has
+respectively \(r,s,t\) children. Level~4 consists of leaves. There are no
+other vertices or edges.
+
+\begin{center}
+\begin{tikzpicture}[x=1.82cm,y=0.68cm,thick,draw=ink,
+  dot/.style={circle,fill=ink,inner sep=2.2pt},every node/.style={font=\small}]
+  \draw (0,0)--(4,0) (0,0)--(-.86,.8) (0,0)--(-.86,-.8);
+  \node[dot,fill=sea,label=left:$a$] at (-.86,.8) {};
+  \node[dot,fill=sea,label=left:$b$] at (-.86,-.8) {};
+  \node[dot,label=below:$c$] at (0,0) {};
+  \foreach \k/\m in {1/q,2/r,3/s,4/t}{
+    \node[dot,label=below:{level \k}] at (\k,0) {};
+    \node[above,text=sea] at (\k-.5,.02) {$\times\m$};
+  }
+\end{tikzpicture}
+
+{\small A representative branch. Each multiplier counts children per parent.}
+\end{center}
+
+Let \(A_G\) and \(D_G\) be the adjacency and degree matrices of a graph
+\(G\) without isolated vertices. We use
+\[
+ \R=D_G^{-1/2} A_G D_G^{-1/2},\qquad
+ \LL=I-\R,\qquad U(\tau)=\exp(-\ii\tau\LL).
+\]
+Perfect state transfer from \(a\) to \(b\) means
+\(\lvert U(\tau)_{ba}\rvert=1\) for some \(\tau>0\).
+
+\begin{theorem}\label{main}
+Start with \((x_0,y_0)=(1,1)\) and put
+\begin{equation}\label{rec}
+ \binom{x_{n+1}}{y_{n+1}} =
+ \begin{pmatrix}559&558\\560&559\end{pmatrix}\binom{x_n}{y_n}.
+\end{equation}
+For each \(n\geq 0\), take \(x=x_n,\ y=y_n\) and set
+\begin{equation}\label{parameters}
+ r=312x^2-1,\qquad q=39r-2,\qquad s=351y^2-1,\qquad t=12 .
+\end{equation}
+The trees \(T(q,r,s,t)\) are pairwise nonisomorphic and satisfy
+\(U(117xy\pi)e_a=e_b\).
+\end{theorem}
+
+Coutinho and Baptista \cite{CB} proved that transfer at even distance in a
+tree requires two leaves with a common neighbor. Polli \cite{P} constructed
+infinite families with this property and gave a separate example with
+four uniform levels in Theorem~5.2. The term \(n=0\) is exactly that
+example. Our contribution is the infinite extension within this fixed
+branching pattern.
+
+\newpage
+\heading{Two coefficients of the radial restriction}
+Define the four backward transition probabilities
+\[
+ A=\frac{2}{q+2},\quad B=\frac{1}{r+1},\quad
+ C=\frac{1}{s+1},\quad D=\frac{1}{t+1}.
+\]
+Here the two leaves at the center form the first cell, so \(A\) counts
+both of them. Introduce the products
+\[
+ X=A(1-B),\qquad Y=C(1-D).
+\]
+
+\begin{lemma}\label{radial}
+Suppose \(u,v>0\) satisfy
+\begin{equation}\label{coeff}
+ u^2+v^2=X+Y+B(1-C),\qquad u^2v^2=XY .
+\end{equation}
+If \(m,mu,mv\) are all odd integers with \(m>0\), then \(U(m\pi)e_a=e_b\).
+\end{lemma}
+
+\begin{proof}
+Order six cells as \(\{a,b\},\{c\}\), then levels \(1,2,3,4\).
+Within each cell the degree and the number of neighbors in every other
+cell are constant. Thus the span \(W\) of their indicators is invariant
+under \(\R\). In the basis of indicators divided by the square roots of
+their cell sizes the restriction \(J=\R|_W\) is symmetric tridiagonal with
+zero diagonal. If two consecutive cells of degrees \(d_i,d_j\) have
+\(k_{ij},k_{ji}\) neighbors per vertex across their common cut, then the
+entry is \(\sqrt{k_{ij}k_{ji}/(d_id_j)}\), by counting the edges across
+the cut in both directions. The squares of the five upper off-diagonal
+entries are therefore
+\begin{equation}\label{edges}
+ A,\quad (1-A)B,\quad (1-B)C,\quad (1-C)D,\quad 1-D .
+\end{equation}
+
+The vector with coordinates \(\sqrt{\deg z}\) at vertices \(z\) belongs
+to \(W\) and has eigenvalue \(1\). Alternating signs on the six cells
+conjugates \(J\) to \(-J\). Write the spectrum with multiplicity as
+\(\pm1,\pm\alpha,\pm\beta\), with \(\alpha,\beta\geq 0\).
+Summing \eqref{edges} gives
+\[
+ \alpha^2+\beta^2
+ =\tfrac12\operatorname{tr}(J^2)-1
+ = A(1-B)+C(1-D)+B(1-C).
+\]
+Expansion at the first row and then the first column removes two
+consecutive vertices at each step. This gives
+\[
+ \alpha^2\beta^2=-\det J=A(1-B)C(1-D)=XY.
+\]
+The quadratic with these sum and product data shows that the unordered
+pair \(\{\alpha^2,\beta^2\}\) is \(\{u^2,v^2\}\).
+
+For every eigenvalue \(\lambda\) of \(J\), the integer
+\(m(1-\lambda)\) is even. The spectral theorem gives \(U(m\pi)|_W=I_W\),
+so the sum \(e_a+e_b\) is fixed. The two leaves have identical columns
+in \(\R\), hence \(\LL(e_a-e_b)=e_a-e_b\). The difference changes sign
+at time \(m\pi\). Adding the two identities yields the claim.
+\end{proof}
+
+\newpage
+\heading{Scaling the example}
+For Polli's four-level example the parameters are
+\[
+ (q,r,s,t)=(12127,311,350,12),\qquad
+ (u,v)=(1/13,1/117).
+\]
+In particular \(q+2=39r\). Retaining this relation cancels \(r\) in
+\(X\), while retaining \(t=12\) gives a similar simplification for \(Y\):
+\[
+ X=\frac{2}{39(r+1)},\qquad Y=\frac{12}{13(s+1)}.
+\]
+This suggests multiplying \(r+1\) and \(s+1\) by independent squares.
+The resulting parameters are precisely \eqref{parameters}. With
+\begin{equation}\label{freq}
+ u=\frac{1}{13x},\qquad v=\frac{1}{117y},
+\end{equation}
+the product identity in \eqref{coeff} now holds for every pair of positive
+integers \(x,y\). Indeed,
+\[
+ X=\frac{1}{6084x^2},\quad Y=\frac{4}{1521y^2},
+ \qquad XY=\frac{1}{(13x)^2(117y)^2}.
+\]
+For the sum identity, use \(B=1/(312x^2)\) and \(C=1/(351y^2)\).
+Collecting the coefficients of \(1/x^2,1/y^2\) and \(1/(x^2y^2)\) gives
+\begin{align*}
+ X+Y+B(1-C)-u^2-v^2
+ &=\frac{-279}{109512x^2}+\frac{280}{109512y^2}
+     -\frac{1}{109512x^2y^2}\\
+ &=\frac{280x^2-279y^2-1}{109512x^2y^2}.
+\end{align*}
+Thus the remaining constraint is the Pell-type equation
+\begin{equation}\label{pell}
+ 280x^2-279y^2=1.
+\end{equation}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+The matrix in \eqref{rec} has diagonal entries \(559\) and off-diagonal
+entries \(2\cdot279\) and \(2\cdot280\). Since
+\(559^2-4\cdot280\cdot279=1\), expansion shows that the recurrence preserves
+\(280x^2-279y^2\). The initial pair satisfies \eqref{pell}. The matrix is
+the identity modulo \(2\), and both coordinates strictly increase from
+positive initial values. In particular \(x,y\) stay positive and odd.
+
+By the calculation above, \eqref{freq} satisfies \eqref{coeff}. Take
+\(m=117xy\). Then \(m,mu,mv\) are respectively \(117xy,9y,x\), all odd.
+Lemma~\ref{radial} gives the asserted identity. Finally the number of
+vertices is
+\[
+ 3+q\bigl(1+r(1+s(1+t))\bigr).
+\]
+It strictly increases since \(q,r,s\) strictly increase and \(t=12\).
+This proves pairwise nonisomorphism.
+\end{proof}
+
+\noindent\textbf{First new term.}
+The next pair is \((1117,1119)\), which gives
+\[
+ (q,r,s,t)=(15\,181\,879\,711,\ 389\,278\,967,\ 439\,508\,510,\ 12).
+\]
+The transfer time supplied by the theorem is \(146\,240\,991\pi\).
+All computations above use only the six cells, independently of the size of the tree.
+
+\newpage
+\heading{Formal verification}
+The accompanying Lean~4 development proves Theorem~\ref{main} as
+\fl{Branch.infinite\_family}. It uses a direct polynomial calculation
+in place of diagonalizing \(J\). Here is the correspondence.
+
+For a cell-constant function \(f\), put \(g(z)=\sqrt{\deg z}\,f(z)\).
+Then
+\[
+ (\R g)(z)=\sqrt{\deg z}\,\frac{1}{\deg z}
+                    \sum_{z'\sim z} f(z').
+\]
+Write \(E(i,j,k)\) for \(g\) when \(f\) has the successive values
+\((i,0,j,0,k,0)\), and \(O(i,j,k)\) for the analogous vector with
+values \((0,i,0,j,0,k)\). Direct summation gives
+\begin{align*}
+ \R E(i,j,k)&=O(Ai+(1-A)j,\ Cj+(1-C)k,\ k),\\
+ \R O(i,j,k)&=E(i,\ Bi+(1-B)j,\ Dj+(1-D)k).
+\end{align*}
+Set \(H_z=\R^2-zI\). Using \eqref{coeff}, these two formulas give
+\[
+ H_{u^2}H_{v^2}E(1,0,0)=E(h,h,h),\qquad h=ABCD.
+\]
+The right side is killed by \(H_1\). Since \(y\ge x>0\) along the
+recurrence, \(1,u^2,v^2\) are distinct. To see the consequence of this
+annihilation, if \(H_{d^2}f=0\), then \(\R f\pm df\) have eigenvalues
+\(\pm d\) whenever nonzero. The exponential series fixes both combinations
+at the prescribed time for \(d\in\{1,u,v\}\), hence fixes \(f\). If it
+fixes \(H_z f\) and \(H_w f\) for distinct \(z,w\), it fixes their
+difference \((w-z)f\). Applying this argument twice, using commutation of
+the factors, proves that \(E(1,0,0)=e_a+e_b\) is fixed.
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Lean source & Main verification step\\
+\midrule
+\fl{Tree.lean} & Vertex type, neighbor sums, connectivity and edge count\\
+\fl{Radial.lean} & Normalized adjacency, the two radial blocks, leaf difference\\
+\fl{Evolution.lean} & Matrix exponential series and three squared frequencies\\
+\fl{Certificate.lean} & Polynomial annihilation and transfer of the basis vector\\
+\fl{Pell.lean} & Recurrence, coefficient identities and phases\\
+\fl{Branch.lean} & Strict growth and the pairwise nonisomorphic sequence\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{2}
+\bibitem{CB} G. Coutinho and P. F. Baptista.
+Quantum walks in the normalized Laplacian.
+\emph{Linear and Multilinear Algebra} \textbf{72} (2024), 2123--2133.
+\href{https://doi.org/10.1080/03081087.2023.2236282}{doi:10.1080/03081087.2023.2236282}.
+\bibitem{P} L. Polli.
+Perfect state transfer on trees in the normalized Laplacian quantum walk.
+Preprint, 2026. \href{https://arxiv.org/abs/2611.28984}{arXiv:2611.28984}.
+\end{thebibliography}
+\end{document}
